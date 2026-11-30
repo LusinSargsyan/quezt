@@ -49,6 +49,12 @@
 .input:hover{border-color:var(--border-strong)}.input:focus{border-color:var(--accent)}
 .input.err{border-color:var(--danger)}
 textarea.input{height:auto;padding:10px 12px;resize:vertical}
+/* Dropdown: one fixed chevron, 12px from the right edge, never touching the text */
+select.input{-webkit-appearance:none;-moz-appearance:none;appearance:none;padding:0 40px 0 12px;cursor:pointer;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235e5b6b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px 16px}
+.qz.dark select.input{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23a3a0b0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")}
+select.input::-ms-expand{display:none}
+select.input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+select.input:disabled{background-color:var(--bg-disabled);color:var(--text-disabled);cursor:not-allowed}
 .err-text{color:var(--danger);font-size:12px;line-height:16px;margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;background:var(--bg-subtle);color:var(--text-secondary);white-space:nowrap}
 .chip-live{color:var(--success);background:color-mix(in srgb,var(--success) 12%,var(--bg-surface))}
@@ -74,6 +80,11 @@ textarea.input{height:auto;padding:10px 12px;resize:vertical}
 .seg>span.on{background:var(--bg-surface);color:var(--text-primary);box-shadow:var(--shadow-sm)}
 .kpi{font-family:var(--font-display);font-weight:600;font-size:32px;line-height:38px}
 .swatch{width:28px;height:28px;border-radius:6px;border:1px solid var(--border-default)}
+/* Color picker: a swatch that opens the system picker */
+.color-input{-webkit-appearance:none;appearance:none;width:32px;height:32px;padding:0;border:1px solid var(--border-input);border-radius:8px;background:none;cursor:pointer;flex:none}
+.color-input::-webkit-color-swatch-wrapper{padding:2px}.color-input::-webkit-color-swatch{border:0;border-radius:5px}
+.color-input::-moz-color-swatch{border:0;border-radius:5px}
+.color-input:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .dot{width:8px;height:8px;border-radius:999px;display:inline-block;flex:none}
 .check{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:999px;flex:none}
 

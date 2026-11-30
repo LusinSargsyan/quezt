@@ -28,16 +28,16 @@
     </div>
     <div style="display: flex; align-items: center; gap: 12px;">
       <span class="caption">Setup checklist</span>
-      <span class="chip chip-ai">2 of 5 done</span>
+      <span class="chip chip-ai">{{doneLabel}}</span>
       <a class="btn btn-ghost btn-sm" href="Overview.html">Skip to dashboard</a>
     </div>
   </header>
 
-  <main style="flex: 1; width: 100%; max-width: 1360px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start;">
+  <main data-live="true" style="flex: 1; width: 1430px; max-width: 1360px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
     <!-- Checklist -->
     <aside class="card" style="flex: 1 1 240px; max-width: 280px; display: flex; flex-direction: column; gap: 4px; padding: 16px;" aria-label="Setup steps">
       <p class="caption" style="padding: 0 8px 8px;">GET LIVE IN 5 STEPS</p>
-      <div style="display: flex; gap: 12px; align-items: center; padding: 10px 8px;"><span class="check" style="background: var(--success); color: var(--bg-surface);"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span>Website + brand</span></div>
+      <template data-sc="if" value="{{site}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 12px; align-items: center; padding: 10px 8px;"><span class="check" style="background: var(--success); color: var(--bg-surface);"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span>Website + brand</span></div></template><template data-sc="if" value="{{noSite}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 12px; align-items: center; padding: 10px 8px;"><span class="check" style="border: 2px solid var(--warning, var(--border-input));">1</span><span>Website + brand</span></div></template>
       <div style="display: flex; gap: 12px; align-items: center; padding: 10px 8px;"><span class="check" style="background: var(--success); color: var(--bg-surface);"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span><span>Template</span></div>
       <div style="display: flex; gap: 12px; align-items: center; padding: 10px 8px; border-radius: 10px; background: var(--accent-subtle); color: var(--accent); font-weight: 600;"><span class="check" style="border: 2px solid var(--accent);">3</span><span>Preview + consent</span></div>
       <div style="display: flex; gap: 12px; align-items: center; padding: 10px 8px;" class="muted"><span class="check" style="border: 2px solid var(--border-input);">4</span><span>Connect (snippet, API, Shopify)</span></div>
@@ -45,7 +45,7 @@
     </aside>
 
     <!-- Form -->
-    <section style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 24px;">
+    <section style="flex: 999 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
       <div style="display: flex; flex-direction: column; gap: 8px;">
         <h1 class="h1">Your widget, on your brand</h1>
         <p class="muted" style="font-size: 16px; line-height: 24px;">We read your homepage once: logo, colors, fonts. Nothing is stored after setup.</p>
@@ -55,16 +55,21 @@
         <div>
           <label class="label" for="url">Website URL</label>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <input class="input" id="url" type="url" value="{{site}}" style="flex: 1 1 240px; width: auto;">
-            <button class="btn btn-secondary" type="button">Re-import</button>
+            <input class="input" id="url" type="url" value="{{url}}" placeholder="https://yourbrand.com" style="flex: 1 1 240px; width: auto;">
+            <button class="btn {{importClass}}" type="button" onClick="{{doImport}}">{{importLabel}}</button>
           </div>
         </div>
+        <template data-sc="if" value="{{site}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: center; padding: 12px 16px; border-radius: 10px; background: var(--bg-canvas); border: 1px solid var(--border-default);">
-          <div style="display: flex; align-items: center; gap: 12px;"><span class="caption">Logo</span><span class="caption" style="min-width: 64px; height: 36px; padding: 4px 12px; border-radius: 6px; border: 1px dashed var(--border-input); background: var(--bg-surface); display: inline-flex; align-items: center; justify-content: center"><template data-sc="if" value="{{logo}}"><img src="{{logo}}" alt="{{brandName}} logo" style="max-height: 28px; max-width: 110px; object-fit: contain;" onerror="this.replaceWith('[logo]')"></template><template data-sc="if" value="{{noLogo}}">[logo]</template></span></div>
+          <div style="display: flex; align-items: center; gap: 12px;"><span class="caption">Logo</span><span class="caption" style="min-width: 64px; height: 36px; padding: 4px 12px; border-radius: 6px; border: 1px dashed var(--border-input); background: var(--bg-surface); display: inline-flex; align-items: center; justify-content: center"><template data-sc="if" value="{{logo}}" hint-placeholder-val="{{ false }}"><img src="{{logo}}" alt="{{brandName}} logo" style="max-width: 72px; max-height: 28px; object-fit: contain;"></template><template data-sc="if" value="{{noLogo}}" hint-placeholder-val="{{ true }}">[logo]</template></span></div>
           <div style="display: flex; align-items: center; gap: 8px;"><span class="caption">Colors</span><span class="swatch" style="background: {{brand}};"></span><span class="swatch" style="background: {{c2}};"></span><span class="swatch" style="background: {{c3}};"></span></div>
           <div style="display: flex; align-items: center; gap: 8px;"><span class="caption">Font</span><span style="font-weight: 600;">{{font}}</span></div>
           <span class="chip {{cCls}}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="{{cIcon}}"></path></svg>{{cText}}</span>
         </div>
+        </template>
+        <template data-sc="if" value="{{noSite}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; gap: 12px; align-items: center; padding: 12px 16px; border-radius: 10px; border: 1px dashed var(--border-input); color: var(--text-secondary);"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span>Add your website and we'll pull your logo, colors and font. Until then the widget stays neutral.</span></div>
+        </template>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 12px;">
@@ -85,9 +90,43 @@
         </div>
       </div>
 
-      <div class="card" style="display: flex; gap: 12px; align-items: flex-start;">
-        <input type="checkbox" id="consent" checked="" style="width: 20px; height: 20px; margin: 0; accent-color: var(--accent);">
-        <label for="consent" style="display: flex; flex-direction: column; gap: 2px;"><span style="font-weight: 600;">I confirm we have consent from our players</span><span class="muted">Quezt only stores an external player ID. No names or emails.</span></label>
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; gap: 12px; align-items: flex-start;">
+          <input type="checkbox" id="consent" checked="" style="width: 20px; height: 20px; margin: 0; accent-color: var(--accent);">
+          <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;">
+            <label for="consent" style="font-weight: 600;">I confirm we have consent from our players</label>
+            <span class="muted" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">Quezt only stores an external player ID. No names or emails.
+              <button type="button" onClick="{{toggleInfo}}" aria-expanded="{{infoOpen}}" aria-controls="data-info" style="display: inline-flex; align-items: center; gap: 4px; border: 0; background: none; padding: 0; color: var(--accent); font: 600 14px/20px var(--font-body); cursor: pointer;"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>{{infoLabel}}</button>
+            </span>
+          </div>
+        </div>
+        <template data-sc="if" value="{{infoOpen}}" hint-placeholder-val="{{ false }}">
+          <div id="data-info" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; padding: 14px; border-radius: 10px; background: var(--bg-canvas); border: 1px solid var(--border-default);">
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <span class="caption" style="color: var(--success); font-weight: 600;">WHAT WE STORE</span>
+              <span>Your external player ID <span class="mono muted">usr_8f21</span></span>
+              <span>Events you send <span class="mono muted">round_played</span></span>
+              <span>XP, levels, badges, coupons earned</span>
+              <span>A random alias <span class="muted">("Lucky Fox 42")</span></span>
+              <span>Time zone, for daily resets</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <span class="caption" style="color: var(--danger); font-weight: 600;">WHAT WE NEVER STORE</span>
+              <span>Names or emails</span>
+              <span>Phone numbers or addresses</span>
+              <span>Payment details</span>
+              <span class="help" style="margin: 0;">Map the ID to a person on your side only.</span>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 6px;">
+              <span class="caption" style="font-weight: 600;">YOUR CONTROLS</span>
+              <span>Export or delete any player by API</span>
+              <span>Shopify privacy webhooks handled</span>
+              <span>Signed <span class="mono">identify</span> (HMAC), so IDs can't be faked</span>
+              <span>Leaderboards show aliases only</span>
+            </div>
+            <p class="help" style="margin: 0; grid-column: 1 / -1;">Consent means your players agreed (in your terms or cookie banner) to you sharing their ID and activity with Quezt for rewards. <a href="#">Data processing agreement</a> · <a href="#">Privacy</a></p>
+          </div>
+        </template>
       </div>
 
       <div style="display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap;">
@@ -97,34 +136,35 @@
     </section>
 
     <!-- Live preview -->
-    <aside style="flex: 1 1 340px; max-width: 380px; display: flex; flex-direction: column; gap: 12px;" aria-label="Live preview">
-      <div style="display: flex; justify-content: space-between; align-items: center;"><span class="caption">LIVE PREVIEW · SAMPLE PLAYER</span><span class="chip chip-test">Test</span></div>
-      <div style="position: relative; height: 560px; border-radius: 16px; border: 1px solid var(--border-default); background: #f4f3f7; overflow: hidden;">
+    <aside style="flex: 1 1 400px; max-width: 420px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: 24px;" aria-label="Live preview">
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 24px;"><span class="caption" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{previewCaption}}</span><span class="chip chip-test" style="flex: none;">Test</span></div>
+      <div style="position: relative; height: 660px; border-radius: 16px; border: 1px solid var(--border-default); background: #f4f3f7; overflow: hidden;">
           <div aria-hidden="true" style="position: absolute; inset: 0; padding: 14px; display: flex; flex-direction: column; gap: 10px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font-weight: 700; font-size: 12px; color: #5e5b6b;">{{siteHost}}</span><span style="width: 80px; height: 8px; border-radius: 4px; background: #dcd9e4;"></span></div>
+            <div style="display: flex; justify-content: space-between; align-items: center;"><span style="font-weight: 700; font-size: 12px; color: #5e5b6b;">[Your site]</span><span style="width: 80px; height: 8px; border-radius: 4px; background: #dcd9e4;"></span></div>
             <div style="height: 120px; border-radius: 10px; background: #e2e0e8;"></div>
             <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;"><div style="height: 70px; border-radius: 8px; background: #e9e7ee;"></div><div style="height: 70px; border-radius: 8px; background: #e9e7ee;"></div><div style="height: 70px; border-radius: 8px; background: #e9e7ee;"></div></div>
           </div>
-          <div class="qp" style="--qz-w-brand: {{brand}}; --qz-w-on-brand: {{onBrand}}; font-family: {{wfont}}; position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; background: transparent;">
-            <section role="dialog" aria-label="Rewards preview" style="position: relative; width: 300px; max-width: calc(100% - 0px); background: var(--qz-w-surface); border-radius: 24px; box-shadow: var(--shadow-panel); display: flex; flex-direction: column;">
+          <div class="qp" style="--qz-w-brand: {{previewBrand}}; --qz-w-brand-strong: {{previewBrandStrong}}; position: absolute; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; background: transparent;">
+            <section role="dialog" aria-label="Rewards preview" style="position: relative; width: 324px; max-width: 100%; background: var(--qz-w-surface); border-radius: 24px; box-shadow: var(--shadow-panel); display: flex; flex-direction: column;">
               <span aria-hidden="true" style="position: absolute; right: 40px; bottom: -7px; width: 16px; height: 16px; background: var(--qz-w-surface); transform: rotate(45deg); border-radius: 3px;"></span>
-              <header style="display: flex; justify-content: space-between; align-items: center; padding: 12px 10px 6px 16px;">
-                <span style="font-weight: 800; font-size: 15px;">{{brandName}} Rewards</span>
-                <span style="display: flex; gap: 6px; align-items: center;"><span class="qp-chip qp-chip-xp" style="height: 26px;">1,240 pts</span><span class="qp-icon-btn" aria-hidden="true" style="min-width: 36px; height: 36px; padding: 0;"><svg class="qp-ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></span>
+              <header style="display: flex; justify-content: space-between; align-items: center; padding: 12px 10px 8px 14px; gap: 6px;">
+                <span style="display: flex; align-items: center; gap: 8px; min-width: 0;"><span style="display: flex; flex-direction: column; min-width: 0;"><span style="font-weight: 800; font-size: 14px; line-height: 18px;">Your Rewards</span><span class="qp-muted" style="font-size: 11px; line-height: 14px; white-space: nowrap;">Level 2 · Lucky Fox 42</span></span><span aria-hidden="true" style="position: relative; width: 32px; height: 32px; flex: none;"><svg width="32" height="32" viewBox="0 0 40 40" style="position: absolute; inset: 0;"><circle cx="20" cy="20" r="16" fill="var(--qz-w-brand)"></circle><circle cx="20" cy="20" r="16" fill="none" stroke="var(--qz-w-track-on-brand)" stroke-width="4"></circle><circle cx="20" cy="20" r="16" fill="none" stroke="var(--qz-w-cta)" stroke-width="4" stroke-linecap="round" stroke-dasharray="58.3 100.5" transform="rotate(-90 20 20)"></circle></svg><span class="qp-num" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; color: var(--qz-w-on-brand);">2</span></span></span>
+                <span style="display: flex; gap: 4px; align-items: center; flex: none;"><span class="qp-chip qp-chip-xp" style="height: 26px; padding: 0 8px;">290 XP</span><span class="qp-icon-btn" aria-hidden="true" style="position: relative; min-width: 32px; height: 32px; padding: 0;"><svg class="qp-ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a1.9 1.9 0 0 0 3.4 0"></path></svg><span style="position: absolute; top: 2px; right: 2px; min-width: 14px; height: 14px; border-radius: 999px; background: var(--qz-w-cta); color: var(--qz-w-on-cta); font: 800 9px/14px var(--font-body); text-align: center; box-shadow: 0 0 0 2px var(--qz-w-surface);">2</span></span><span class="qp-icon-btn" aria-hidden="true" style="min-width: 32px; height: 32px; padding: 0;"><svg class="qp-ico" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"></path></svg></span></span>
               </header>
-              <div style="padding: 4px 12px 14px; display: flex; flex-direction: column; gap: 8px;">
-                <div class="qp-tabs" style="padding: 3px;"><span class="qp-tab is-on" style="height: 32px; font-size: 13px;">Missions</span><span class="qp-tab" style="height: 32px; font-size: 13px;">Badges</span><span class="qp-tab" style="height: 32px; font-size: 13px;">Ranks</span></div>
-                <div style="background: var(--qz-w-brand); color: var(--qz-w-on-brand); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 6px;">
-                  <div style="display: flex; justify-content: space-between; align-items: baseline;"><span class="qp-display" style="font-size: 22px; line-height: 26px;">Level 2</span><b class="qp-num" style="font-size: 16px;">240 / 500 XP</b></div>
-                  <div style="height: 8px; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden;"><span style="display: block; width: 48%; height: 100%; border-radius: 999px; background: var(--qz-w-cta);"></span></div>
-                  <span style="opacity: .9; font-size: 13px;">260 XP to Level 3 → coupon</span>
+              <div style="padding: 0 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+                <div class="qp-row" style="position: relative; overflow: hidden; background: var(--qz-w-surface-raised); border-radius: 16px; padding: 8px 10px; gap: 8px;"><span style="width: 32px; height: 32px; border-radius: 999px; background: var(--qz-w-line); display: inline-flex; align-items: center; justify-content: center; flex: none;"><img src="img/afc1df58ffaa8a51459cd574c29b2743.png" alt="" style="width: 22px; height: 22px;"></span><span style="flex: 1; display: flex; flex-direction: column;"><b style="font-size: 13px; line-height: 16px;">+50 XP</b><span class="qp-muted" style="font-size: 11px; line-height: 14px;">Play 5 rounds done · 2 left today</span></span><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true" style="width: 14px; height: 14px; color: var(--qz-w-muted);"><path d="M6 6l12 12M18 6L6 18"></path></svg><span aria-hidden="true" style="position: absolute; left: 0; bottom: 0; height: 3px; width: 62%; background: var(--qz-w-cta);"></span></div>
+                <div style="background: var(--qz-w-brand); color: var(--qz-w-on-brand); border-radius: 16px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px;">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline;"><span class="qp-display" style="font-size: 18px; line-height: 22px;">Level 2</span><b class="qp-num" style="font-size: 14px;">290 / 500 XP</b></div>
+                  <div style="height: 8px; border-radius: 999px; background: var(--qz-w-track-on-brand); overflow: hidden;"><span style="display: block; width: 58%; height: 100%; border-radius: 999px; background: var(--qz-w-cta);"></span></div>
+                  <span style="opacity: .9; font-size: 12px; line-height: 16px;">210 XP to Level 3 → 10% coupon</span>
                 </div>
-                <div class="qp-card qp-row" style="padding: 10px 12px; gap: 8px;"><span style="flex: 1; display: flex; flex-direction: column;"><b style="font-size: 14px;">Play 5 rounds</b><span class="qp-muted" style="font-size: 12px;">3 / 5 · resets at midnight</span></span><span class="qp-chip qp-chip-xp" style="height: 24px;">+50 XP</span></div>
-                <div class="qp-card qp-row" style="padding: 10px 12px; gap: 8px;"><span style="flex: 1; display: flex; flex-direction: column;"><b style="font-size: 14px;">Try a new game</b><span class="qp-muted" style="font-size: 12px;">0 / 1</span></span><span class="qp-chip qp-chip-xp" style="height: 24px;">+50 XP</span></div>
-                <span class="qp-btn qp-btn-sm" style="margin-top: 2px;">See all rewards</span>
+                <div class="qp-row" style="background: var(--qz-w-surface-raised); border-radius: 16px; padding: 8px; gap: 8px;"><span style="width: 32px; height: 32px; border-radius: 10px; background: var(--qz-w-line); display: inline-flex; align-items: center; justify-content: center; flex: none;"><img src="img/49db5fb9fdc40e3e110984b8c24d8356.png" alt="" style="width: 24px; height: 24px;"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><b style="font-size: 13px; line-height: 16px;">5% coupon</b><span class="qp-muted" style="font-size: 11px; line-height: 14px;">Expires in 5 days</span></span><span class="qp-btn qp-btn-sm" style="height: 30px; padding: 0 12px; font-size: 12px;">Use</span></div>
+                <div class="qp-tabs" style="padding: 3px;"><span class="qp-tab is-on" style="height: 30px; font-size: 12px;">Missions</span><span class="qp-tab" style="height: 30px; font-size: 12px;">Badges</span><span class="qp-tab" style="height: 30px; font-size: 12px;">Ranks</span></div>
+                <div class="qp-card qp-row" style="padding: 8px 10px; gap: 8px;"><span style="width: 32px; height: 32px; border-radius: 10px; background: var(--qz-w-line); display: inline-flex; align-items: center; justify-content: center; flex: none;"><img src="img/de2ab6f270a085b02755b56fa72ac955.png" alt="" style="width: 22px; height: 22px;"></span><span style="flex: 1; display: flex; flex-direction: column;"><b style="font-size: 13px;">Win 2 rounds</b><span class="qp-muted" style="font-size: 11px;">1 / 2 · resets in 6 h</span></span><span class="qp-chip qp-chip-xp" style="height: 22px; padding: 0 8px; font-size: 11px;">+80 XP</span></div>
+                <div class="qp-card qp-row" style="padding: 8px 10px; gap: 8px;"><span style="width: 32px; height: 32px; border-radius: 10px; background: var(--qz-w-line); display: inline-flex; align-items: center; justify-content: center; flex: none;"><img src="img/10a850f5f1889840a1021aace078627b.png" alt="" style="width: 22px; height: 22px;"></span><span style="flex: 1; display: flex; flex-direction: column;"><b style="font-size: 13px;">Try a new game</b><span class="qp-muted" style="font-size: 11px;">0 / 1</span></span><span class="qp-chip qp-chip-xp" style="height: 22px; padding: 0 8px; font-size: 11px;">+50 XP</span></div>
               </div>
             </section>
-            <span class="qp-btn qp-btn-brand" style="height: 48px; padding: 0 18px 0 14px; font-size: 14px; box-shadow: var(--shadow-glow);"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Rewards · 1,240 pts</span>
+            <span class="qp-btn qp-btn-brand" style="height: 44px; padding: 0 16px 0 12px; font-size: 13px; box-shadow: 0 3px 0 var(--qz-w-brand-strong), 0 8px 20px color-mix(in srgb, var(--qz-w-brand) 35%, transparent);"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>Rewards · 290 XP</span>
           </div>
       </div>
       <p class="help">Preview runs before any integration. Edit colors anytime in Theme studio (every plan, incl. Free).</p>
@@ -132,19 +172,31 @@
   </main>
 </div>
 </template>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"site":{"editor":"text","default":"https://yourbrand.com"},"logo":{"editor":"text","default":""},"c2":{"editor":"text","default":"#18171f"},"c3":{"editor":"text","default":"#f7f6fa"},"font":{"editor":"text","default":"Satoshi"},"brandName":{"editor":"text","default":"Your Brand"},"brand":{"editor":"color","default":"#6D4DFF","options":["#6D4DFF","#0F766E","#1D4ED8","#B42318"]},"$preview":{"width":1440,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"siteAdded":{"editor":"boolean","default":false},"site":{"editor":"text","default":""},"brandName":{"editor":"text","default":"Your Brand"},"logo":{"editor":"text","default":""},"font":{"editor":"text","default":""},"c2":{"editor":"text","default":""},"c3":{"editor":"text","default":""},"brand":{"editor":"color","default":"#6D4DFF","options":["#6D4DFF","#0F766E","#1D4ED8","#B42318"]},"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { site: props.siteAdded ?? false, info: false }; }
+  componentDidUpdate(prev) { if (prev.siteAdded !== this.props.siteAdded) this.setState({ site: this.props.siteAdded ?? false }); }
   renderVals() {
-    const dark = this.props.dark ?? false;
-    const p = this.props, brand = p.brand ?? '#6D4DFF';
+    const p = this.props, dark = p.dark ?? false;
+    const brand = p.brand ?? '#6D4DFF';
+    const live = typeof window !== 'undefined' && window.QZSkin;
+    // Live site: the brand is imported for real (/api/brand via interact.js) → props.site. Canvas: demo switch.
+    const site = this.state.site || !!p.site;
     const lum = (hex) => { const h = (hex || '#6D4DFF').replace('#', ''); return [0, 2, 4].map((i) => parseInt(h.substr(i, 2), 16) / 255).map((v) => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0); };
     const ratio = Math.round(1.05 / (lum(brand) + 0.05) * 10) / 10, pass = ratio >= 4.5;
-    const font = p.font || 'Satoshi';
-    return { theme: dark ? 'dark' : '', wtheme: '', brand, site: p.site || 'https://yourbrand.com', logo: p.logo || '', noLogo: !p.logo,
-      c2: p.c2 || '#18171f', c3: p.c3 || '#f7f6fa', font, brandName: p.brandName || 'Your Brand', siteHost: (p.site || 'yourbrand.com').replace(/^https?:\/\//, '').replace(/\/.*$/, '').replace(/^www\./, ''), onBrand: lum(brand) > 0.4 ? '#0F0E17' : '#FFFFFF',
-      wfont: '"' + font + '", "Satoshi", "Noto Sans", system-ui, sans-serif',
-      cCls: pass ? 'chip-live' : 'chip-err', cText: pass ? 'Contrast AA ' + ratio + ':1' : ratio + ':1 on white — pick a darker shade in Theme studio',
-      cIcon: pass ? 'M5 12l5 5 9-10' : 'M12 8v5M12 16h.01' };
+    return {
+      theme: dark ? 'dark' : '', wtheme: '', brand, site, noSite: !site,
+      url: p.site || (site ? 'https://yourbrand.com' : ''),
+      logo: p.logo || '', noLogo: !p.logo, brandName: p.brandName || 'Your Brand', c2: p.c2 || '#18171f', c3: p.c3 || '#f7f6fa', font: p.font || 'Satoshi',
+      cCls: pass ? 'chip-live' : 'chip-err', cText: pass ? 'Contrast AA ' + ratio + ':1' : ratio + ':1 on white. Pick a darker shade in Theme studio', cIcon: pass ? 'M5 12l5 5 9-10' : 'M12 8v5M12 16h.01',
+      importLabel: site ? 'Re-import' : 'Import', importClass: site ? 'btn-secondary' : 'btn-primary',
+      doImport: () => { if (!live) this.setState({ site: true }); },
+      infoOpen: this.state.info, infoLabel: this.state.info ? 'Hide details' : 'What we store',
+      toggleInfo: () => this.setState({ info: !this.state.info }),
+      doneLabel: site ? '2 of 5 done' : '1 of 5 done',
+      previewBrand: site ? brand : '#4a4670', previewBrandStrong: site ? '#4f32d6' : '#3a3760',
+      previewCaption: site ? 'PREVIEW · YOUR BRAND' : 'PREVIEW · NEUTRAL UNTIL SITE ADDED'
+    };
   }
 }
 </script>

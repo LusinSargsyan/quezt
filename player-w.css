@@ -1,0 +1,61 @@
+/* Quezt Player skin for the W1–W5 widget layout.
+   Same class names and sizes as quezt.css (.w-*), so the layout stays 1:1;
+   only color, type, radius and depth come from the Quezt Player system (Night). */
+.w{
+  --qz-w-ground:#0e0b2b;--qz-w-surface:#18143f;--qz-w-surface-raised:#221d52;--qz-w-line:#2e2869;
+  --qz-w-text:#ffffff;--qz-w-muted:#a9a3d6;--qz-w-disabled:#6f6a9c;
+  --qz-w-brand-strong:#4f32d6;--qz-w-brand-tint:#2f2775;--qz-w-brand-ink:#a99bff;
+  --qz-w-cta:#b8f53c;--qz-w-cta-strong:#8fc91a;--qz-w-on-cta:#12101f;
+  --qz-w-xp:#ffc933;--qz-w-on-xp:#17142b;--qz-w-streak:#ff7a40;--qz-w-streak-ink:#ff9a6b;
+  --qz-w-success:#47cd89;--qz-w-warning:#fdb022;--qz-w-danger:#f97066;--qz-w-focus:#b8f53c;
+  /* the 6 customer tokens, mapped to Player values */
+  --w-brand:#6d4dff;--w-on-brand:#ffffff;--w-surface:var(--qz-w-surface);--w-text:var(--qz-w-text);
+  --w-muted:var(--qz-w-muted);--w-subtle:var(--qz-w-line);--w-radius:16px;
+  --w-font:"Satoshi","Noto Sans","Noto Sans Armenian",system-ui,sans-serif;
+  --w-display:"Clash Display","General Sans",system-ui,sans-serif;
+  font-family:var(--w-font);color:var(--w-text);background:var(--w-surface);font-size:14px;line-height:20px;font-weight:500;box-sizing:border-box;
+}
+.w *,.w *::before,.w *::after{box-sizing:border-box}
+.w h1,.w h2,.w h3,.w p{margin:0}
+.w a{color:var(--qz-w-brand-ink)}
+.w b{font-weight:700}
+
+.icon{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-20{width:20px;height:20px}
+
+.w-title{font-family:var(--w-display);font-weight:600;font-size:24px;line-height:30px;letter-spacing:-.02em}
+.w-muted{color:var(--w-muted)}
+
+/* Card: tinted, no visible border (border kept transparent so sizes stay 1:1) */
+.w-card{border:1px solid transparent;border-radius:var(--w-radius);padding:16px;background:var(--qz-w-surface-raised)}
+
+/* Button: lime CTA pill, same 44px height as before */
+.w-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--qz-w-cta);color:var(--qz-w-on-cta);font:800 15px/20px var(--w-font);cursor:pointer;text-decoration:none;box-shadow:0 3px 0 var(--qz-w-cta-strong),0 8px 24px rgba(184,245,60,.28)}
+.w-btn:hover{background:var(--qz-w-cta-strong)}
+.w-btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--qz-w-cta-strong)}
+.w a.w-btn,.w a.w-btn:hover{color:var(--qz-w-on-cta);text-decoration:none}
+.w-btn-ghost{background:transparent;color:var(--w-text);border:1px solid var(--qz-w-line);box-shadow:none}
+.w-btn-ghost:hover{background:var(--qz-w-surface-raised)}
+.w a.w-btn-ghost,.w a.w-btn-ghost:hover{color:var(--w-text)}
+.w-btn:disabled{background:var(--qz-w-surface-raised);color:var(--qz-w-disabled);box-shadow:none;cursor:not-allowed}
+.w-btn:focus-visible,.w-tab:focus-visible,.w-icon-btn:focus-visible{outline:3px solid var(--qz-w-focus);outline-offset:2px}
+
+/* Progress: lime fill on brand tint */
+.w-bar{height:8px;border-radius:999px;background:var(--qz-w-brand-tint);overflow:hidden}
+.w-bar>span{display:block;height:100%;border-radius:999px;background:var(--qz-w-cta)}
+
+/* Tabs: pill track, selected tab is a solid brand pill */
+.w-tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--qz-w-surface-raised)}
+.w-tab{flex:1;display:flex;align-items:center;justify-content:center;height:36px;border-radius:999px;font-weight:700;font-size:14px;color:var(--w-muted);text-decoration:none}
+.w a.w-tab{color:var(--w-muted)}
+.w a.w-tab.on{background:var(--w-brand);color:var(--w-on-brand);box-shadow:none}
+
+.w-icon-btn{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:0;border-radius:999px;background:var(--qz-w-surface-raised);color:var(--w-text);font:600 13px var(--w-font);cursor:pointer}
+.w-icon-btn:hover{background:var(--qz-w-line)}
+
+/* Pills: gold reward chip */
+.w-pill{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:700;background:var(--qz-w-xp);color:var(--qz-w-on-xp);font-variant-numeric:tabular-nums}
+.w-warn{background:transparent;color:var(--qz-w-warning);box-shadow:inset 0 0 0 1.5px var(--qz-w-warning)}
+.w-ok{color:var(--qz-w-success)}
+
+@media (prefers-reduced-motion: reduce){.w *{transition:none!important;animation:none!important}}

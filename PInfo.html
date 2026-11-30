@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player · How it works</title>
+<meta name="description" content="Quezt — no-code gamification for business. MVP screen: P7 · How it works (info).">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap">
+<link rel="stylesheet" href="quezt.css">
+<link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="site.css">
+
+</head>
+<body class="page-stage">
+<a class="skip" href="#qz-root">Skip to content</a>
+<div id="qz-root" class="stage"></div>
+<template id="qz-tpl">
+
+<div class="qp" style="--qz-w-brand: {{brand}}; width: 400px; height: 760px; display: flex; flex-direction: column; background: var(--qz-w-surface); border-radius: 32px; overflow: hidden; box-shadow: var(--shadow-panel);">
+  <header style="display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px 12px;">
+    <a class="qp-icon-btn" href="PGuest.html" aria-label="Back to rewards"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+    <span style="flex: 1; font-weight: 800; font-size: 16px;">How it works</span>
+    <button class="qp-icon-btn" type="button" aria-label="Close rewards"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+  </header>
+
+  <div style="flex: 1; overflow: auto; padding: 4px 16px 20px; display: flex; flex-direction: column; gap: 16px; height: 832px">
+    <p class="qp-muted" style="font-size: 14px; line-height: 20px;">Play as usual. We count what you do and give you XP, badges and coupons. It's free and you can leave anytime.</p>
+
+    <span class="qp-label">3 steps</span>
+    <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px;">
+      <li class="qp-card qp-row" style="padding: 12px;">
+        <span class="qp-tile" style="background: var(--qz-w-line);"><img src="img/a25ad14a5beb52f85cf94dfa2fa254c0.png" alt="" style="width: 30px; height: 30px;"></span>
+        <span style="flex: 1; display: flex; flex-direction: column;"><b>1. Do missions</b><span class="qp-muted" style="font-size: 13px; line-height: 18px;">3 small tasks a day. They reset at midnight, your time.</span></span>
+      </li>
+      <li class="qp-card qp-row" style="padding: 12px;">
+        <span class="qp-tile" style="background: var(--qz-w-line);"><img src="img/afc1df58ffaa8a51459cd574c29b2743.png" alt="" style="width: 30px; height: 30px;"></span>
+        <span style="flex: 1; display: flex; flex-direction: column;"><b>2. Earn XP</b><span class="qp-muted" style="font-size: 13px; line-height: 18px;">Every mission and streak day adds XP. XP never expires.</span></span>
+      </li>
+      <li class="qp-card qp-row" style="padding: 12px;">
+        <span class="qp-tile" style="background: var(--qz-w-line);"><img src="img/5b64fd39072a65f65083d60c2b8ffe50.png" alt="" style="width: 30px; height: 30px;"></span>
+        <span style="flex: 1; display: flex; flex-direction: column;"><b>3. Level up, get rewards</b><span class="qp-muted" style="font-size: 13px; line-height: 18px;">Each level unlocks a coupon from [Your brand].</span></span>
+      </li>
+    </ol>
+
+    <span class="qp-label">Levels</span>
+    <div class="qp-card" style="padding: 4px 14px;">
+      <template data-sc="for" list="{{levels}}" as="l" hint-placeholder-count="3">
+        <div class="qp-row" style="padding: 10px 0; border-bottom: {{l.line}};">
+          <span class="qp-num" style="width: 32px; height: 32px; border-radius: 999px; background: var(--qz-w-brand); color: var(--qz-w-on-brand); display: inline-flex; align-items: center; justify-content: center; font-size: 15px; flex: none;">{{l.n}}</span>
+          <span style="flex: 1; display: flex; flex-direction: column;"><b>Level {{l.n}}</b><span class="qp-muted" style="font-size: 13px;">{{l.xp}}</span></span>
+          <span style="font-weight: 700; font-size: 14px; color: var(--qz-w-xp-ink);">{{l.reward}}</span>
+        </div>
+      </template>
+    </div>
+
+    <span class="qp-label">Streaks</span>
+    <div class="qp-card qp-row" style="padding: 12px;">
+      <span class="qp-tile" style="background: var(--qz-w-line);"><img src="img/cf7160d48392178d1bc2f9e9f1f300eb.png" alt="" style="width: 30px; height: 30px;"></span>
+      <span style="flex: 1; display: flex; flex-direction: column;"><b>Play once a day</b><span class="qp-muted" style="font-size: 13px; line-height: 18px;">Day 1-2: +10 XP, day 3-4: +20, day 5-6: +30, day 7: a badge. Miss a day? You have 1 grace day a week.</span></span>
+    </div>
+
+    <span class="qp-label">Badges and ranks</span>
+    <div class="qp-card qp-row" style="padding: 12px;">
+      <span class="qp-tile" style="background: var(--qz-w-line);"><img src="img/e4a1dc1b53688f7e61d9bf362b9bf3cd.png" alt="" style="width: 30px; height: 30px;"></span>
+      <span style="flex: 1; display: flex; flex-direction: column;"><b>Fair and private</b><span class="qp-muted" style="font-size: 13px; line-height: 18px;">The weekly board shows aliases only and resets every Monday. Rank earns a badge, never a prize. You can hide yourself anytime.</span></span>
+    </div>
+
+    <p class="qp-muted" style="font-size: 12px; line-height: 16px;">Rewards are XP, badges and coupons from [Your brand]. No cash value. <a href="#" style="text-decoration: underline;">Full rules</a> · <a href="#" style="text-decoration: underline;">Privacy</a></p>
+  </div>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#6D4DFF","options":["#6D4DFF","#2F6FE8","#C93A47","#0F766E"]},"$preview":{"width":400,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const levels = [
+      { n: 1, xp: 'Start · 0 XP', reward: 'Welcome' },
+      { n: 2, xp: '200 XP', reward: '5% coupon' },
+      { n: 3, xp: '500 XP', reward: '10% coupon' }
+    ];
+    return {
+      brand: this.props.brand ?? '#6D4DFF',
+      levels: levels.map((l, i) => ({ ...l, line: i < levels.length - 1 ? '1px solid var(--qz-w-line)' : '0' }))
+    };
+  }
+}
+</script>
+<script src="skin.js"></script>
+<script src="dc.js"></script>
+<script src="interact.js"></script>
+</body>
+</html>

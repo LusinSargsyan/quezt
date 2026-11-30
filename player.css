@@ -1,16 +1,40 @@
-/* Quezt Player tokens (Night theme) — mirrors the Quezt Player design system tokens.json v0.2 */
+/* Quezt Player tokens (Night theme) — ONE source of truth for every widget color.
+   Admin: Theme studio edits exactly these --qz-w-* variables and exports them.
+   Front: every player screen reads only these variables (no hex in components).
+   Base tokens are editable hex. "auto" tokens follow their base via color-mix until a customer overrides them. */
 .qp{
-  --qz-w-ground:#0e0b2b;--qz-w-surface:#18143f;--qz-w-surface-raised:#221d52;--qz-w-line:#2e2869;
+  /* Brand */
+  --qz-w-brand:#6d4dff;--qz-w-on-brand:#ffffff;
+  --qz-w-brand-strong:color-mix(in srgb,var(--qz-w-brand) 80%,#000);   /* auto */
+  --qz-w-brand-tint:color-mix(in srgb,var(--qz-w-brand) 35%,var(--qz-w-surface)); /* auto */
+  --qz-w-brand-ink:color-mix(in srgb,var(--qz-w-brand) 50%,#fff);      /* auto */
+  /* Surfaces */
+  --qz-w-ground:#0e0b2b;--qz-w-surface:#18143f;--qz-w-surface-raised:#221d52;--qz-w-line:#2e2869;--qz-w-overlay:#050314;
+  /* Text */
   --qz-w-text:#ffffff;--qz-w-muted:#a9a3d6;--qz-w-disabled:#6f6a9c;
-  --qz-w-brand:#6d4dff;--qz-w-brand-strong:#4f32d6;--qz-w-brand-tint:#2f2775;--qz-w-brand-ink:#a99bff;--qz-w-on-brand:#ffffff;
-  --qz-w-cta:#b8f53c;--qz-w-cta-strong:#8fc91a;--qz-w-on-cta:#12101f;
-  --qz-w-tile-violet:#6d4dff;--qz-w-tile-blue:#2f6fe8;--qz-w-tile-coral:#c93a47;--qz-w-tile-magenta:#a643e8;--qz-w-tile-navy:#2a2470;--qz-w-on-tile:#ffffff;
-  --qz-w-xp:#ffc933;--qz-w-xp-ink:#ffd666;--qz-w-on-xp:#17142b;--qz-w-streak:#ff7a40;--qz-w-streak-ink:#ff9a6b;
+  /* Main action */
+  --qz-w-cta:#b8f53c;--qz-w-on-cta:#12101f;
+  --qz-w-cta-strong:color-mix(in srgb,var(--qz-w-cta) 78%,#000);        /* auto */
+  --qz-w-focus:var(--qz-w-cta);                                          /* auto */
+  /* Rewards */
+  --qz-w-xp:#ffc933;--qz-w-on-xp:#17142b;--qz-w-streak:#ff7a40;
+  --qz-w-xp-ink:color-mix(in srgb,var(--qz-w-xp) 70%,#fff);              /* auto */
+  --qz-w-streak-ink:color-mix(in srgb,var(--qz-w-streak) 70%,#fff);      /* auto */
+  /* Reward tiles */
+  --qz-w-tile-violet:var(--qz-w-brand);                                  /* auto */
+  --qz-w-tile-blue:#2f6fe8;--qz-w-tile-coral:#c93a47;--qz-w-tile-magenta:#a643e8;--qz-w-tile-navy:#2a2470;--qz-w-on-tile:#ffffff;
+  /* Status */
   --qz-w-success:#47cd89;--qz-w-warning:#fdb022;--qz-w-danger:#f97066;
-  --qz-w-rank-gold:#ffc933;--qz-w-rank-silver:#c3c6d4;--qz-w-rank-bronze:#d99a6c;--qz-w-focus:#b8f53c;
+  /* Ranks */
+  --qz-w-rank-gold:#ffc933;--qz-w-rank-silver:#c3c6d4;--qz-w-rank-bronze:#d99a6c;
+  /* Effects — always derived, never hex */
+  --qz-w-scrim:color-mix(in srgb,var(--qz-w-overlay) 60%,transparent);
+  --qz-w-icon-shadow:color-mix(in srgb,var(--qz-w-overlay) 40%,transparent);
+  --qz-w-track-on-brand:color-mix(in srgb,var(--qz-w-on-brand) 22%,transparent);
+  --qz-w-tile-icon-bg:color-mix(in srgb,var(--qz-w-on-tile) 18%,transparent);
   --radius-sm:12px;--radius-md:20px;--radius-lg:32px;--radius-pill:999px;
-  --shadow-press:0 3px 0 #8fc91a;--shadow-panel:0 24px 60px rgba(5,3,20,.6);
-  --shadow-glow:0 0 0 10px rgba(109,77,255,.18),0 0 48px rgba(109,77,255,.55);
+  --shadow-press:0 3px 0 var(--qz-w-cta-strong);--shadow-panel:0 24px 60px var(--qz-w-scrim);
+  --shadow-glow:0 0 0 10px color-mix(in srgb,var(--qz-w-brand) 18%,transparent),0 0 48px color-mix(in srgb,var(--qz-w-brand) 55%,transparent);
   --font-display:"Clash Display","General Sans",system-ui,sans-serif;
   --font-body:"Satoshi","Noto Sans","Noto Sans Armenian",system-ui,sans-serif;
 }
@@ -27,7 +51,7 @@
 .qp-row{display:flex;align-items:center;gap:12px}
 
 /* Buttons: pills. CTA = lime, one per screen. Brand = violet. */
-.qp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border:0;border-radius:var(--radius-pill);background:var(--qz-w-cta);color:var(--qz-w-on-cta);font:800 15px/20px var(--font-body);box-shadow:var(--shadow-press),0 8px 24px rgba(184,245,60,.28);cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .12s,box-shadow .12s,background .12s}
+.qp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 24px;border:0;border-radius:var(--radius-pill);background:var(--qz-w-cta);color:var(--qz-w-on-cta);font:800 15px/20px var(--font-body);box-shadow:var(--shadow-press),0 8px 24px color-mix(in srgb,var(--qz-w-cta) 28%,transparent);cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform .12s,box-shadow .12s,background .12s}
 .qp a.qp-btn,.qp a.qp-btn:hover{color:var(--qz-w-on-cta)}
 .qp a.qp-icon-btn,.qp a.qp-icon-btn:hover{color:var(--qz-w-text);text-decoration:none}
 .qp-btn:hover{background:var(--qz-w-cta-strong)}
@@ -56,7 +80,7 @@
 .qp-tile-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;min-height:200px;padding:24px;border-radius:var(--radius-md);color:var(--qz-w-on-tile);text-decoration:none;overflow:hidden}
 .qp a.qp-tile-card{color:var(--qz-w-on-tile)}
 .qp-tile-card .qp-display{font-size:34px;line-height:36px}
-.qp-tile-art{position:absolute;top:18px;right:18px;width:72px;height:72px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16)}
+.qp-tile-art{position:absolute;top:18px;right:18px;width:72px;height:72px;border-radius:24px;display:flex;align-items:center;justify-content:center;background:var(--qz-w-tile-icon-bg)}
 
 /* Nav */
 .qp-nav{display:flex;align-items:center;gap:12px;height:52px;padding:0 16px;border-radius:var(--radius-sm);background:var(--qz-w-surface-raised);color:var(--qz-w-text);font:700 15px var(--font-body);text-decoration:none}
@@ -92,8 +116,8 @@
 .qp-ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* Badge */
-.qp-badge{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px;border:0;border-radius:var(--radius-md);background:var(--qz-w-surface-raised);color:var(--qz-w-text);font:inherit;cursor:pointer;text-align:center}
-.qp-badge-medal{width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:var(--qz-w-brand);color:var(--qz-w-on-brand)}
+.qp-badge{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border:0;border-radius:var(--radius-md);background:var(--qz-w-surface-raised);color:var(--qz-w-text);font:inherit;cursor:pointer;text-align:center}
+.qp-badge-medal{width:40px;height:40px;display:inline-flex;align-items:center;justify-content:center;clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%);background:var(--qz-w-brand);color:var(--qz-w-on-brand)}
 .qp-badge.is-locked .qp-badge-medal{background:var(--qz-w-line);color:var(--qz-w-disabled)}
 .qp-badge.is-locked .qp-badge-name{color:var(--qz-w-muted)}
 

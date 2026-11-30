@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Any website + rewards popover</title>
+<meta name="description" content="Quezt — no-code gamification for business. MVP screen: P0 · Any website + rewards popover.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@600&display=swap">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=general-sans@500,600&display=swap">
+<link rel="stylesheet" href="quezt.css">
+<link rel="stylesheet" href="player.css">
+<link rel="stylesheet" href="site.css">
+<style>
+body{margin:0}
+.host a{color:#3d3a4a}
+.pop-in{animation:popin .2s cubic-bezier(.2,0,0,1)}
+@keyframes popin{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.qp-toast{position:relative;overflow:hidden}
+.qp-toast-timer{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--qz-w-cta);transform-origin:left center;animation:qptimer 6s linear forwards}
+@keyframes qptimer{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.pop-in{animation:none}.qp-toast-timer{animation:none;opacity:.5}}
+</style>
+</head>
+<body class="page-full">
+<a class="skip" href="#qz-root">Skip to content</a>
+<div id="qz-root" class="full"></div>
+<template id="qz-tpl">
+
+<div style="position: relative; min-height: 900px; background: #f4f3f7; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #1d1b26; overflow: hidden;">
+
+  <!-- Host website (placeholder: the customer's own homepage) -->
+  <div class="host" aria-label="Customer website (placeholder)" style="height: 900px">
+    <header style="display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 40px; background: #ffffff; border-bottom: 1px solid #e6e4ec;">
+      <div style="display: flex; align-items: center; gap: 10px;"><span style="width: 32px; height: 32px; border-radius: 8px; border: 2px dashed #b9b6c4;"></span><b style="font-size: 18px;">[Your site]</b></div>
+      <nav style="display: flex; gap: 24px; flex-wrap: wrap; font-weight: 600; font-size: 14px;"><a href="#">Home</a><a href="#">Games</a><a href="#">Promotions</a><a href="#">Help</a></nav>
+      <div style="display: flex; gap: 8px;"><span style="height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid #c9c6d3; display: inline-flex; align-items: center; font-weight: 600; font-size: 14px;">Log in</span><span style="height: 40px; padding: 0 16px; border-radius: 8px; background: #1d1b26; color: #ffffff; display: inline-flex; align-items: center; font-weight: 600; font-size: 14px;">Sign up</span></div>
+    </header>
+    <main style="max-width: 1200px; margin: 0 auto; padding: 40px; display: flex; flex-direction: column; gap: 32px; height: 737px">
+      <section style="display: flex; gap: 32px; align-items: center; flex-wrap: wrap;">
+        <div style="flex: 1 1 360px; display: flex; flex-direction: column; gap: 16px;">
+          <span style="height: 16px; width: 120px; border-radius: 4px; background: #dcd9e4;"></span>
+          <span style="height: 44px; width: 90%; border-radius: 6px; background: #c9c6d3;"></span>
+          <span style="height: 44px; width: 70%; border-radius: 6px; background: #c9c6d3;"></span>
+          <span style="height: 14px; width: 80%; border-radius: 4px; background: #e2e0e8;"></span>
+          <span style="height: 14px; width: 60%; border-radius: 4px; background: #e2e0e8;"></span>
+          <span style="height: 44px; width: 160px; border-radius: 8px; background: #1d1b26; margin-top: 8px;"></span>
+        </div>
+        <div style="flex: 1 1 420px; height: 300px; border-radius: 16px; background: #e2e0e8;"></div>
+      </section>
+      <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+        <div style="height: 180px; border-radius: 12px; background: #e9e7ee;"></div>
+        <div style="height: 180px; border-radius: 12px; background: #e9e7ee;"></div>
+        <div style="height: 180px; border-radius: 12px; background: #e9e7ee;"></div>
+        <div style="height: 180px; border-radius: 12px; background: #e9e7ee;"></div>
+      </section><div style="flex: 1 1 420px; height: 300px; border-radius: 16px; background: #e2e0e8;"></div><div style="flex: 1 1 420px; height: 300px; border-radius: 16px; background: #e2e0e8;"></div>
+    </main>
+  </div>
+
+  <!-- Quezt: launcher + popover, bottom-right -->
+  <div class="qp" style="--qz-w-brand: {{brand}}; position: absolute; right: 24px; bottom: 24px; display: flex; flex-direction: column; align-items: flex-end; gap: 14px; background: transparent;">
+
+    <template data-sc="if" value="{{open}}" hint-placeholder-val="{{ true }}">
+      <section id="qz-pop" role="dialog" aria-label="Rewards" class="pop-in" style="position: relative; width: 380px; background: var(--qz-w-surface); border-radius: 28px; box-shadow: var(--shadow-panel); display: flex; flex-direction: column; overflow: visible;">
+        <span aria-hidden="true" style="position: absolute; right: 44px; bottom: -8px; width: 18px; height: 18px; background: var(--qz-w-surface); transform: rotate(45deg); border-radius: 3px;"></span>
+        <header style="display: flex; justify-content: space-between; align-items: center; padding: 14px 12px 8px 16px;">
+          <span style="display: flex; align-items: center; gap: 10px;"><span style="display: flex; flex-direction: column;"><span style="font-weight: 800; font-size: 16px;">Your Rewards</span><span class="qp-muted" style="font-size: 12px; line-height: 16px;">Level 2 · Lucky Fox 42</span></span><span role="img" aria-label="Level 2, 290 of 500 XP" style="position: relative; width: 40px; height: 40px; flex: none;"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style="position: absolute; inset: 0;"><circle cx="20" cy="20" r="16" fill="var(--qz-w-brand)"></circle><circle cx="20" cy="20" r="16" fill="none" stroke="var(--qz-w-track-on-brand)" stroke-width="4"></circle><circle cx="20" cy="20" r="16" fill="none" stroke="var(--qz-w-cta)" stroke-width="4" stroke-linecap="round" stroke-dasharray="58.3 100.5" transform="rotate(-90 20 20)"></circle></svg><span class="qp-num" aria-hidden="true" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 16px; color: var(--qz-w-on-brand);">2</span></span></span>
+          <span style="display: flex; gap: 6px; align-items: center;">
+            <span class="qp-chip qp-chip-xp" style="height: 30px;">290 XP</span>
+            <button class="qp-icon-btn" type="button" aria-label="Close rewards" onClick="{{close}}"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+          </span>
+        </header>
+        <div style="padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 10px;">
+          <template data-sc="if" value="{{toastIn}}" hint-placeholder-val="{{ true }}">
+            <div role="status" aria-live="polite" class="qp-row pop-in qp-toast" style="background: var(--qz-w-surface-raised); border-radius: 18px; padding: 8px 8px 8px 10px; gap: 10px;">
+              <span style="width: 36px; height: 36px; border-radius: 999px; background: var(--qz-w-line); display: inline-flex; align-items: center; justify-content: center; flex: none;"><img src="img/afc1df58ffaa8a51459cd574c29b2743.png" alt="" style="width: 24px; height: 24px;"></span>
+              <span style="flex: 1; display: flex; flex-direction: column;"><b>+50 XP</b><span class="qp-muted" style="font-size: 13px; line-height: 18px;">Play 5 rounds done · 2 left today</span></span>
+              <button class="qp-icon-btn" type="button" aria-label="Dismiss" onClick="{{dismiss}}" style="background: transparent;"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px;"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+              <span class="qp-toast-timer" aria-hidden="true"></span>
+            </div>
+          </template>
+          <div style="background: var(--qz-w-brand); color: var(--qz-w-on-brand); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: baseline;"><span class="qp-display" style="font-size: 24px; line-height: 28px;">Level 2</span><b class="qp-num" style="font-size: 18px;">290 / 500 XP</b></div>
+            <div style="height: 10px; border-radius: 999px; background: var(--qz-w-track-on-brand); overflow: hidden;"><span style="display: block; width: 58%; height: 100%; border-radius: 999px; background: var(--qz-w-cta);"></span></div>
+            <span style="opacity: .9; font-size: 14px;">210 XP to Level 3 → 10% coupon</span>
+          </div>
+          <div class="qp-card qp-row" style="padding: 10px 10px 10px 10px; gap: 10px; border-radius: 18px; flex: none; background: var(--qz-w-surface-raised);">
+            <span class="qp-tile" style="background: var(--qz-w-line); width: 40px; height: 40px;"><img src="img/49db5fb9fdc40e3e110984b8c24d8356.png" alt="" style="width: 30px; height: 30px;"></span>
+            <span style="flex: 1; min-width: 0; display: flex; flex-direction: column;"><b style="font-size: 15px; line-height: 20px;">5% coupon</b><span class="qp-muted" style="font-size: 12px; line-height: 16px;">Level 2 reward</span></span>
+            <span class="qp-chip qp-chip-warn" style="height: 24px; padding: 0 8px; font-size: 11px;">Expires in 5 days</span>
+            <a class="qp-btn qp-btn-sm" href="#" style="height: 36px; padding: 0 16px;">Use</a>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; padding-top: 4px;"><b>Today's missions</b><span class="qp-muted" style="font-size: 12px;">Resets in 6 h</span></div>
+          <div class="qp-card" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;">
+            <div class="qp-row"><span style="flex: 1; display: flex; flex-direction: column;"><b>Win 2 rounds</b><span class="qp-muted" style="font-size: 13px;">1 / 2</span></span><span class="qp-chip qp-chip-xp">+80 XP</span></div>
+            <div class="qp-bar qp-bar-sm"><span style="width: 50%;"></span></div>
+          </div>
+          <div class="qp-card qp-row" style="padding: 12px 14px;"><span style="flex: 1; display: flex; flex-direction: column;"><b>Try a new game</b><span class="qp-muted" style="font-size: 13px;">0 / 1</span></span><span class="qp-chip qp-chip-xp">+50 XP</span></div>
+          <a class="qp-btn" href="PMissions.html" style="margin-top: 4px;">See all rewards</a>
+        </div>
+      </section>
+    </template>
+
+    <template data-sc="if" value="{{toastOut}}" hint-placeholder-val="{{ false }}">
+      <div role="status" aria-live="polite" class="qp-row pop-in qp-toast" style="position: relative; overflow: visible; width: 320px; background: var(--qz-w-surface); border-radius: 20px; box-shadow: var(--shadow-panel); padding: 10px 8px 10px 12px; gap: 10px;">
+        <span aria-hidden="true" style="position: absolute; right: 44px; bottom: -7px; width: 16px; height: 16px; background: var(--qz-w-surface); transform: rotate(45deg); border-radius: 3px;"></span>
+        <span style="width: 40px; height: 40px; border-radius: 999px; background: var(--qz-w-line); display: inline-flex; align-items: center; justify-content: center; flex: none;"><img src="img/afc1df58ffaa8a51459cd574c29b2743.png" alt="" style="width: 28px; height: 28px;"></span>
+        <button type="button" onClick="{{toggle}}" aria-label="+50 XP, Play 5 rounds done, 2 left today. Open rewards" style="flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: left; background: transparent; border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer;"><b style="font-size: 16px;">+50 XP</b><span class="qp-muted" style="font-size: 13px; line-height: 18px;">Play 5 rounds done · 2 left today</span></button>
+        <button class="qp-icon-btn" type="button" aria-label="Dismiss" onClick="{{dismiss}}" style="background: transparent;"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true" style="width: 16px; height: 16px;"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+        <span class="qp-toast-timer" aria-hidden="true" style="left: 14px; right: 14px; border-radius: 999px;"></span>
+      </div>
+    </template>
+
+    <button type="button" class="qp-btn qp-btn-brand" aria-expanded="{{expanded}}" aria-controls="qz-pop" aria-label="{{launcherLabel}}" onClick="{{toggle}}" style="position: relative; height: 56px; padding: 0 22px 0 18px; box-shadow: var(--shadow-glow);">
+      <template data-sc="if" value="{{closed}}" hint-placeholder-val="{{ false }}"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h18v3H3zM5 12v9h14v-9M12 9v12M12 9C10 9 7.5 8 7.5 5.8 7.5 4.2 9.8 3.5 12 9zM12 9c2 0 4.5-1 4.5-3.2 0-1.6-2.3-2.3-4.5 3.2z"></path></svg></template>
+      <template data-sc="if" value="{{open}}" hint-placeholder-val="{{ true }}"><svg class="qp-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></template>
+      Rewards · 290 XP
+      <template data-sc="if" value="{{closed}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 4px; right: 10px; width: 12px; height: 12px; border-radius: 999px; background: var(--qz-w-cta); border: 2px solid var(--qz-w-brand);"></span></template>
+    </button>
+  </div>
+</div>
+</template>
+<script type="text/x-dc" data-dc-script data-props='{"brand":{"editor":"color","default":"#6D4DFF","options":["#6D4DFF","#2F6FE8","#C93A47","#0F766E"]},"startOpen":{"editor":"boolean","default":true},"toast":{"editor":"boolean","default":true},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { open: props.startOpen ?? true, toast: props.toast ?? true };
+  }
+  componentDidMount() { if (this.state.toast) this.t = setTimeout(() => this.setState({ toast: false }), 6000); }
+  componentWillUnmount() { clearTimeout(this.t); }
+  componentDidUpdate(prev) {
+    if (prev.startOpen !== this.props.startOpen) this.setState({ open: this.props.startOpen ?? true });
+    if (prev.toast !== this.props.toast) { const on = this.props.toast ?? true; this.setState({ toast: on }); clearTimeout(this.t); if (on) this.t = setTimeout(() => this.setState({ toast: false }), 6000); }
+  }
+  renderVals() {
+    const open = this.state.open;
+    return {
+      brand: this.props.brand ?? '#6D4DFF',
+      open, closed: !open,
+      toastIn: open && this.state.toast,
+      toastOut: !open && this.state.toast,
+      dismiss: () => { clearTimeout(this.t); this.setState({ toast: false }); },
+      expanded: open ? 'true' : 'false',
+      launcherLabel: open ? 'Close rewards' : 'Open rewards, 290 XP, 1 new item',
+      toggle: () => this.setState({ open: !this.state.open }),
+      close: () => this.setState({ open: false })
+    };
+  }
+}
+</script>
+<script src="skin.js"></script>
+<script src="dc.js"></script>
+<script src="interact.js"></script>
+</body>
+</html>

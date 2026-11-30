@@ -162,8 +162,8 @@
     ['index', 'Landing page'], ['Main', '1 · Onboarding'], ['Overview', '2 · Overview'], ['Campaigns', '3 · Campaigns'],
     ['Editor', '4 · Campaign editor'], ['Levels', '4b · Levels'], ['Theme', '5 · Theme studio'], ['Players', '6 · Players'],
     ['Analytics', '7 · Analytics'], ['Settings', '8 · Settings'],
-    ['WHub', 'W0 · Rewards hub (Night)'], ['PGuest', 'P1 · Guest'], ['PMissions', 'P2 · Missions'], ['PBadges', 'P3 · Badges'],
-    ['PLeaderboard', 'P4 · Leaderboard'], ['PMobile', 'P5 · Mobile'],
+    ['WHub', 'W0 · Rewards hub (Night)'], ['PHost', 'P0 · Any website + rewards'], ['PGuest', 'P1 · Guest'], ['PMissions', 'P2 · Missions'], ['PBadges', 'P3 · Badges'],
+    ['PLeaderboard', 'P4 · Leaderboard'], ['PMobile', 'P5 · Mobile'], ['PMobileGuest', 'P6 · Mobile guest'], ['PInfo', 'P7 · How it works'],
     ['WGuest', 'W1 · Guest (light)'], ['WMissions', 'W2 · Missions (light)'], ['WBadges', 'W3 · Badges (light)'],
     ['WLeaderboard', 'W4 · Leaderboard (light)'], ['WMobile', 'W5 · Mobile (light)'],
   ];

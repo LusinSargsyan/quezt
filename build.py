@@ -64,6 +64,7 @@ for f in sorted(SRC.glob("*.dc.html")):
 <div id="qz-root" class="{'stage' if not full else 'full'}"></div>
 <template id="qz-tpl">{body}</template>
 {script}
+<script src="js/skin.js"></script>
 <script src="js/dc.js"></script>
 </body>
 </html>

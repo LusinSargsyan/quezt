@@ -7,7 +7,9 @@
   window.DCLogic = DCLogic;
 
   const STORE = 'qz:props';
-  const SHARED = ['dark', 'brand']; // shared across pages so Theme studio choices follow you
+  const SHARED = ['dark']; // shared across pages (brand lives in skin.js → one source of truth)
+  const SKIN = () => window.QZSkin;
+  const isSkin = (k) => !!SKIN() && SKIN().FIELDS.includes(k);
   const load = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) { return {}; } };
   const save = (o) => { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch (e) {} };
 
@@ -84,16 +86,16 @@
   const page = location.pathname.split('/').pop().replace('.html', '') || 'index';
   function getProps(schema) {
     const all = load(), mine = all[page] || {}, out = {};
+    const skin = SKIN() ? SKIN().get() : {};
     for (const k in schema) {
+      if (isSkin(k)) { if (skin[k] != null && skin[k] !== '') out[k] = skin[k]; continue; } // any hex, not only the 4 swatches
       if (k in mine) out[k] = mine[k];
-      else if (SHARED.includes(k) && all._shared && k in all._shared) {
-        const v = all._shared[k];
-        if (k !== 'brand' || !schema[k].options || schema[k].options.includes(v)) out[k] = v;
-      }
+      else if (SHARED.includes(k) && all._shared && k in all._shared) out[k] = all._shared[k];
     }
     return out;
   }
   function setProp(schema, k, v) {
+    if (isSkin(k)) { SKIN().set({ [k]: v }); return; }
     const all = load(); all[page] = all[page] || {}; all[page][k] = v;
     if (SHARED.includes(k)) { all._shared = all._shared || {}; all._shared[k] = v; }
     save(all);
@@ -120,13 +122,13 @@
           row.innerHTML = `<label>${label} <select>${s.options.map(o => `<option ${o === cur[k] ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`;
           row.querySelector('select').onchange = e => { setProp(schema, k, e.target.value); rerender(); };
         } else if (s.editor === 'color') {
-          row.innerHTML = `<span>${label}</span><span class="play-sw">${(s.options || [s.default]).map(o => `<button type="button" aria-label="${o}" aria-pressed="${o === cur[k]}" style="background:${o}"></button>`).join('')}</span>`;
+          row.innerHTML = `<span>${label}</span><span class="play-sw">${[...new Set([...(s.options || [s.default]), ...(k === 'brand' && cur[k] ? [String(cur[k]).toUpperCase()] : [])].map((o) => String(o).toUpperCase()))].map(o => `<button type="button" aria-label="${o}" aria-pressed="${o === String(cur[k]).toUpperCase()}" style="background:${o}"></button>`).join('')}</span>`;
           row.querySelectorAll('button').forEach(b => b.onclick = () => { setProp(schema, k, b.getAttribute('aria-label')); rerender(); });
         }
         panel.appendChild(row);
       }
       const r = document.createElement('button'); r.className = 'play-reset'; r.textContent = 'Reset to design';
-      r.onclick = () => { const all = load(); delete all[page]; delete all._shared; save(all); rerender(); };
+      r.onclick = () => { const all = load(); delete all[page]; delete all._shared; save(all); if (SKIN()) SKIN().reset(); rerender(); };
       panel.appendChild(r);
       panel.insertAdjacentHTML('beforeend', '<p class="play-note">Saved in this browser — stays after reload.</p>');
     };
@@ -142,12 +144,20 @@
     const rerender = async () => {
       const props = getProps(comp.schema);
       await renderComp(comp, props, root);
+      if (SKIN()) SKIN().apply(root); // tokens + brand name/logo after every render
       const dark = { ...defaults(comp.schema), ...props }.dark;
       document.documentElement.classList.toggle('is-dark', !!dark);
       const pw = document.querySelector('.play'); if (pw) pw.classList.toggle('dark', !!dark);
       if (redraw) redraw();
     };
-    window.QZ = { set: (k, v) => { setProp(comp.schema, k, v); rerender(); }, setMany: (o) => { for (const k in o) setProp(comp.schema, k, o[k]); rerender(); } };
+    window.QZ = { set: (k, v) => { setProp(comp.schema, k, v); rerender(); }, setMany: (o) => {
+      const skin = {};
+      for (const k in o) { if (isSkin(k)) skin[k] = o[k]; else setProp(comp.schema, k, o[k]); }
+      if (SKIN() && Object.keys(skin).length) SKIN().set(skin); // one write for the whole brand
+      rerender();
+    } };
+    // brand changed in another tab or in the editor's preview iframe → re-render here too
+    window.addEventListener('storage', (e) => { if (SKIN() && e.key === SKIN().KEY) rerender(); });
     await rerender();
     if (/[?&]embed\b/.test(location.search)) { document.documentElement.classList.add('is-embed'); return; }
     redraw = buildPanel(comp.schema, rerender);

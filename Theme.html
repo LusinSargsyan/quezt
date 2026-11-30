@@ -43,7 +43,18 @@
                 <span style="width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--border-default); background: #fff; display: grid; place-items: center; overflow: hidden; flex: none;"><template data-sc="if" value="{{logo}}"><img src="{{logo}}" alt="{{brandName}} logo" style="max-width: 36px; max-height: 36px; object-fit: contain;"></template><template data-sc="if" value="{{noLogo}}"><span class="caption">logo</span></template></span>
                 <span style="display: flex; flex-direction: column; min-width: 0;"><b style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{brandName}}</b><span class="muted" style="font-size: 13px;">{{siteHost}} · Font: {{font}}</span></span>
               </div>
-              <div style="display: flex; flex-direction: column; gap: 6px;">
+                            <template data-sc="if" value="{{hasLayers}}">
+                <div style="display: flex; flex-direction: column; gap: 8px;">
+                  <span class="caption">FROM YOUR HOMEPAGE · BACKGROUND → FOREGROUND</span>
+                  <template data-sc="if" value="{{shot}}"><img src="{{shot}}" alt="Screenshot of {{siteHost}} used for the colors" style="width: 100%; border-radius: 10px; border: 1px solid var(--border-default); display: block;"></template>
+                  <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px;">
+                    <template data-sc="for" list="{{layers}}" as="l">
+                      <li style="display: flex; align-items: center; gap: 10px; font-size: 13px;"><span style="width: 20px; height: 20px; border-radius: 6px; background: {{l.hex}}; box-shadow: inset 0 0 0 1px rgba(15,14,23,.15); flex: none;"></span><b style="width: 84px;">{{l.label}}</b><span style="font-family: var(--font-mono);">{{l.hex}}</span><span class="muted" style="margin-left: auto;">{{l.use}}</span></li>
+                    </template>
+                  </ol>
+                </div>
+              </template>
+<div style="display: flex; flex-direction: column; gap: 6px;">
                 <span class="caption">COLORS FROM THE SITE · CLICK TO USE</span>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                   <template data-sc="for" list="{{swatches}}" as="s">
@@ -137,7 +148,7 @@
   </main>
 </div>
 </template>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"site":{"editor":"text","default":""},"brandName":{"editor":"text","default":"Your Brand"},"logo":{"editor":"text","default":""},"font":{"editor":"text","default":"Satoshi"},"c2":{"editor":"text","default":""},"c3":{"editor":"text","default":""},"palette":{"editor":"text","default":""},"brand":{"editor":"color","default":"#6D4DFF","options":["#6D4DFF","#0F766E","#1D4ED8","#F59E0B"]},"$preview":{"width":1440,"height":1000}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"site":{"editor":"text","default":""},"brandName":{"editor":"text","default":"Your Brand"},"logo":{"editor":"text","default":""},"font":{"editor":"text","default":"Satoshi"},"c2":{"editor":"text","default":""},"c3":{"editor":"text","default":""},"palette":{"editor":"text","default":""},"scheme":{"editor":"text","default":""},"shot":{"editor":"text","default":""},"brand":{"editor":"color","default":"#6D4DFF","options":["#6D4DFF","#0F766E","#1D4ED8","#F59E0B"]},"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
   lum(hex) {
     const h = (hex || '#6D4DFF').replace('#', '');
@@ -150,7 +161,10 @@ class Component extends DCLogic {
     const pal = [].concat(Array.isArray(p.palette) ? p.palette : [], [p.brand, p.c2, p.c3]).filter((h) => /^#[0-9a-f]{6}$/i.test(h || ''));
     const uniq = [...new Set(pal.map((h) => h.toUpperCase()))].slice(0, 8);
     const font = p.font || 'Satoshi';
-    return { site, imported: !!site, siteHost: host || 'yourbrand.com', brandName: p.brandName || 'Your Brand', logo: p.logo || '', noLogo: !p.logo, font,
+    const ROLE = { background: ['Background', 'widget ground'], surface: ['Surface', 'cards, panels'], border: ['Border', 'lines'], muted: ['Muted text', 'hints'], text: ['Text', 'main text'], brand: ['Brand', 'buttons, progress'], accent: ['Accent', 'main CTA'] };
+    const sc = p.scheme && typeof p.scheme === 'object' ? p.scheme : null;
+    const layers = sc ? Object.keys(ROLE).filter((r) => sc[r]).map((r) => ({ hex: sc[r], label: ROLE[r][0], use: ROLE[r][1] })) : [];
+    return { hasLayers: layers.length > 0, layers, shot: p.shot || '', site, imported: !!site, siteHost: host || 'yourbrand.com', brandName: p.brandName || 'Your Brand', logo: p.logo || '', noLogo: !p.logo, font,
       wfont: '"' + font + '", "Satoshi", "Noto Sans", system-ui, sans-serif',
       swatches: uniq.map((hex) => ({ hex, on: String(hex === (brand || '').toUpperCase()), ring: hex === (brand || '').toUpperCase() ? 'var(--accent)' : 'var(--border-default)' })) };
   }
@@ -172,6 +186,7 @@ class Component extends DCLogic {
   }
 }
 </script>
+<script src="skin.js"></script>
 <script src="dc.js"></script>
 <script src="interact.js"></script>
 </body>

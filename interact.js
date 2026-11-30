@@ -64,19 +64,15 @@
         toast(r.status === 404 ? 'QZ-BRD-404 Brand import isn’t deployed yet — add api/brand.js to the repo.' : (d.error ? d.error + ' ' : '') + (d.message || 'Couldn’t read that site. Set your brand in Theme studio.'));
         return;
       }
-      if (d.font) {
-        const l = document.createElement('link'); l.rel = 'stylesheet';
-        l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(d.font).replace(/%20/g, '+') + ':wght@400;600;700&display=swap';
-        document.head.appendChild(l);
-      }
-      const props = { site: url, brandName: d.name || d.site, logo: d.logo || '', font: d.font || 'Satoshi' };
+      const props = { site: d.site || url, brandName: d.name || d.site, logo: d.logo || '', font: d.font || '' };
       if (d.brand) props.brand = d.brand;
       if (d.dark) props.c2 = d.dark;
       if (d.light) props.c3 = d.light;
-      if (d.palette) props.palette = d.palette;
-      window.QZ.setMany(props);
-      if (window.QZsaveSite) window.QZsaveSite(d);
-      toast('Imported from ' + d.site + ': ' + [d.brand, d.font].filter(Boolean).join(' · '));
+      if (Array.isArray(d.palette)) props.palette = d.palette;
+      props.scheme = d.scheme || null;   // v2 screenshot scan: background → foreground layers
+      props.shot = d.shot || '';
+      window.QZ.setMany(props); // brand/font/name/logo/scheme → skin.js (one store), c2/c3 → page props
+      toast('Imported from ' + d.site + (d.layers ? ': ' + d.layers.length + ' layers, ' : ': ') + [d.brand, d.font].filter(Boolean).join(' · '));
     } catch (e) {
       toast('QZ-BRD-003 Couldn’t reach the import service. Check your connection and try again.');
     } finally { el.disabled = false; el.textContent = old; }
@@ -88,7 +84,6 @@
     const pick = t.match(/^use (#[0-9a-f]{6})$/i);
     if (pick) {
       const hex = pick[1].toUpperCase(); set('brand', hex);
-      try { const st = JSON.parse(localStorage.getItem('qz:site') || 'null'); if (st) { st.brand = hex; localStorage.setItem('qz:site', JSON.stringify(st)); } } catch (e) {}
       return 'Primary color set to ' + hex + ' — widget updated';
     }
     if (/^numbers only/.test(t)) { set('icons', false); return 'Levels show numbers'; }
@@ -200,36 +195,15 @@
   buildNav();
 
   /* ---------- "Try on any website": paste a link → widget takes that site's styles ---------- */
-  const SITE_KEY = 'qz:site';
   const WIDGET = /^(W|P)/.test(PAGE);
-  const getSite = () => { try { return JSON.parse(localStorage.getItem(SITE_KEY) || 'null'); } catch (e) { return null; } };
-  function onColor(hex) {
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.substr(i, 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4 ? '#0F0E17' : '#FFFFFF';
-  }
-  function loadFont(font) {
-    if (!font || /^(satoshi|inter|arial|helvetica)$/i.test(font) || document.getElementById('qz-site-font')) return;
-    const l = document.createElement('link'); l.id = 'qz-site-font'; l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=' + encodeURIComponent(font).replace(/%20/g, '+') + ':wght@400;500;600;700&display=swap';
-    document.head.appendChild(l);
-  }
+  const Skin = window.QZSkin;
+  const getSite = () => { const k = Skin ? Skin.get() : {}; return k && k.site ? k : null; };
   function applySite() {
+    // tokens, font, brand name and logo are applied by skin.js (QZSkin.apply) after each render.
+    // Here we only show the customer's homepage behind the widget.
     const d = getSite(); if (!d || !WIDGET) return;
-    const brand = d.brand, on = brand ? onColor(brand) : null, ff = d.font ? `"${d.font}", var(--font-body, system-ui), sans-serif` : null;
-    loadFont(d.font);
-    root.querySelectorAll('.w, .qp').forEach((el) => {
-      if (brand) ['--w-brand', '--qz-w-brand', '--qz-w-cta', '--qz-w-brand-strong'].forEach((v) => el.style.setProperty(v, brand));
-      if (on) ['--w-on-brand', '--qz-w-on-brand', '--qz-w-on-cta'].forEach((v) => el.style.setProperty(v, on));
-      if (ff) { ['--w-font', '--font-body', '--font-display', '--w-display'].forEach((v) => el.style.setProperty(v, ff)); el.style.fontFamily = ff; }
-    });
-    const name = d.name || d.site;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    let n; while ((n = walker.nextNode())) {
-      const v = n.nodeValue;
-      if (/Your Brand|\[Your brand\]|\[Your site\]/.test(v)) n.nodeValue = v.replace(/Your Brand|\[Your brand\]/g, name).replace(/\[Your site\]/g, d.site);
-    }
     const bg = document.getElementById('qz-site-bg');
-    if (bg && d.site && document.body.classList.contains('page-stage')) {
+    if (bg && document.body.classList.contains('page-stage')) {
       bg.style.backgroundImage = `linear-gradient(rgb(15 14 23/.35),rgb(15 14 23/.35)),url("https://image.thum.io/get/width/1440/crop/1000/https://${d.site}")`;
       bg.hidden = false;
     }
@@ -243,11 +217,17 @@
       if (!r.ok) { toast((d.error ? d.error + ' ' : '') + (d.message || 'Couldn’t read that site.')); return; }
       saveSite(d);
       toast('Widget styled like ' + d.site + ': ' + [d.brand, d.font].filter(Boolean).join(' · '));
-      location.reload();
+      applySite();
     } catch (e) { toast('QZ-BRD-003 Couldn’t reach the import service. Try again.'); }
     finally { btn.disabled = false; btn.textContent = old; }
   }
-  function saveSite(d) { try { localStorage.setItem(SITE_KEY, JSON.stringify({ site: d.site, name: d.name, logo: d.logo, brand: d.brand, dark: d.dark, light: d.light, font: d.font })); } catch (e) {} }
+  function saveSite(d) {
+    const patch = { site: d.site, brandName: d.name || d.site, logo: d.logo || '', font: d.font || '' };
+    if (d.brand) patch.brand = d.brand;
+    if (Array.isArray(d.palette)) patch.palette = d.palette;
+    patch.scheme = d.scheme || null; patch.shot = d.shot || '';
+    if (window.QZ) window.QZ.setMany(patch); else if (Skin) Skin.set(patch);
+  }
   window.QZsaveSite = saveSite;
   function buildSiteBar() {
     if (!WIDGET || window.top !== window || /[?&]embed\b/.test(location.search)) return;
@@ -260,7 +240,7 @@
       '<button type="submit">Apply</button>' + (d ? '<button type="button" class="qz-site-reset">Reset</button>' : '');
     bar.onsubmit = (e) => { e.preventDefault(); importSite(bar.querySelector('input').value, bar.querySelector('button[type=submit]')); };
     const rs = bar.querySelector('.qz-site-reset');
-    if (rs) rs.onclick = () => { try { localStorage.removeItem(SITE_KEY); } catch (e) {} location.reload(); };
+    if (rs) rs.onclick = () => { if (Skin) Skin.reset(); location.reload(); };
     const st = document.createElement('style');
     st.textContent = '#qz-site-bg{position:fixed;inset:0;z-index:0;background:center top/cover no-repeat}#qz-site-bg[hidden]{display:none}#qz-root{position:relative;z-index:1}' +
       '.qz-site{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:70;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:12px;background:#0f0e17;box-shadow:0 12px 32px rgb(15 14 23/.24);font:500 13px/1 "Satoshi",system-ui,sans-serif;color:#fff;max-width:calc(100vw - 24px)}' +
@@ -271,7 +251,6 @@
     document.head.appendChild(st); document.body.appendChild(bar);
   }
   buildSiteBar();
-  { const d0 = getSite(); if (d0 && d0.font) loadFont(d0.font); }
   new MutationObserver(applySite).observe(root, { childList: true });
   applySite();
 

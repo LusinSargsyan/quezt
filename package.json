@@ -1,0 +1,11 @@
+{
+  "name": "quezt",
+  "private": true,
+  "description": "Quezt MVP site + /api/brand (screenshot brand scan)",
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.0",
+    "pngjs": "7.0.0",
+    "puppeteer-core": "25.19.0"
+  }
+}
